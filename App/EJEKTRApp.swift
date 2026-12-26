@@ -1,0 +1,70 @@
+import AppKit
+import SwiftUI
+
+enum Prefs {
+    static let popUpKey = "popUpOnEjectFailure"
+}
+
+@main
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let model = AppModel()
+    private var statusItem: NSStatusItem!
+    private let popover = NSPopover()
+    private lazy var panel = makePanel()
+
+    static func main() {
+        let delegate = AppDelegate()
+        NSApplication.shared.delegate = delegate
+        NSApplication.shared.setActivationPolicy(.accessory)
+        withExtendedLifetime(delegate) { NSApplication.shared.run() }
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        UserDefaults.standard.register(defaults: [Prefs.popUpKey: true])
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem.button?.image = NSImage(systemSymbolName: "eject.circle", accessibilityDescription: "EJEKTR")
+        statusItem.button?.target = self
+        statusItem.button?.action = #selector(togglePopover)
+
+        popover.behavior = .transient
+        popover.contentViewController = hosting()
+        model.onEjectFailure = { [weak self] in self?.showPanel() }
+    }
+
+    private func hosting() -> NSViewController {
+        let controller = NSHostingController(rootView: ContentView(model: model))
+        controller.sizingOptions = .preferredContentSize
+        return controller
+    }
+
+    @objc private func togglePopover() {
+        guard let button = statusItem.button else { return }
+        if popover.isShown { return popover.performClose(nil) }
+        panel.orderOut(nil)
+        model.refresh()
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        popover.contentViewController?.view.window?.makeKey()
+    }
+
+    /// A panel rather than the popover: the menu bar icon may be hidden behind the notch.
+    private func showPanel() {
+        guard UserDefaults.standard.bool(forKey: Prefs.popUpKey), !popover.isShown else { return }
+        panel.layoutIfNeeded()
+        if let screen = NSScreen.main?.visibleFrame {
+            panel.setFrameTopLeftPoint(NSPoint(x: screen.maxX - panel.frame.width - 16, y: screen.maxY - 16))
+        }
+        panel.orderFrontRegardless() // without taking focus from whatever the person is doing
+    }
+
+    private func makePanel() -> NSPanel {
+        let panel = NSPanel(contentViewController: hosting())
+        panel.styleMask = [.titled, .closable, .nonactivatingPanel, .utilityWindow]
+        panel.title = "EJEKTR"
+        panel.level = .floating
+        panel.isReleasedWhenClosed = false
+        panel.hidesOnDeactivate = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        return panel
+    }
+}

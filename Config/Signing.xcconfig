@@ -1,0 +1,10 @@
+// Ad-hoc signing so the app builds anywhere. Ad-hoc builds get a new signature every time,
+// so macOS asks again for permission to control other apps after a rebuild. For a stable
+// identity, put overrides in Config/Signing.local.xcconfig (gitignored), e.g.:
+//   CODE_SIGN_IDENTITY = Apple Development
+//   DEVELOPMENT_TEAM = XXXXXXXXXX
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+
+#include? "Signing.local.xcconfig"

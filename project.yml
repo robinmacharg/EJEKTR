@@ -1,0 +1,37 @@
+name: EJEKTR
+options:
+  bundleIdPrefix: com.local
+  deploymentTarget:
+    macOS: "14.0"
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  EjektrCore:
+    path: Core
+targets:
+  EJEKTR:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes: ["Info.plist"]
+    dependencies:
+      - package: EjektrCore
+        product: EjektrCore
+    settings:
+      base:
+        PRODUCT_NAME: EJEKTR
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.EJEKTR
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        COMBINE_HIDPI_IMAGES: YES
+    scheme:
+      gatherCoverageData: false
