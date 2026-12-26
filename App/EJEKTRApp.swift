@@ -31,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         popover.behavior = .transient
         popover.contentViewController = hosting()
-        model.onEjectFailure = { [weak self] in self?.showPanel() }
+        model.onEjectFailure = { [weak self] in self?.showPanelForFailure() }
         // The disk has gone, so the panel has nothing left to say.
         alertObserver = model.$alertedDisk.dropFirst().removeDuplicates().filter { $0 == nil }
             .sink { [weak self] _ in self?.panel.orderOut(nil) }
@@ -52,9 +52,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         popover.contentViewController?.view.window?.makeKey()
     }
 
+    private func showPanelForFailure() {
+        if UserDefaults.standard.bool(forKey: Prefs.popUpKey), !popover.isShown { showPanel() }
+    }
+
+    /// Opening the app again is the way in when the menu bar has no room for the icon.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        model.refresh()
+        showPanel()
+        return false
+    }
+
     /// A panel rather than the popover: the menu bar icon may be hidden behind the notch.
     private func showPanel() {
-        guard UserDefaults.standard.bool(forKey: Prefs.popUpKey), !popover.isShown else { return }
         panel.layoutIfNeeded()
         if let screen = NSScreen.main?.visibleFrame {
             panel.setFrameTopLeftPoint(NSPoint(x: screen.maxX - panel.frame.width - 16, y: screen.maxY - 16))

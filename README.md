@@ -21,7 +21,8 @@ Builds are ad-hoc signed by default. macOS then treats each rebuild as a new app
 
 ## Using it
 
-Click the eject icon in the menu bar to see each external disk and what is using it.
+Click the eject icon in the menu bar to see each external disk and what is using it. If the icon isn't there, because
+the menu bar is full or a tool such as Bartender has hidden it, open EJEKTR again from Spotlight or Finder instead.
 
 | Shown as | Button | What it does |
 | --- | --- | --- |
