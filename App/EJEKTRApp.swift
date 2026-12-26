@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 enum Prefs {
@@ -12,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
     private lazy var panel = makePanel()
+    private var alertObserver: AnyCancellable?
 
     static func main() {
         let delegate = AppDelegate()
@@ -30,6 +32,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popover.behavior = .transient
         popover.contentViewController = hosting()
         model.onEjectFailure = { [weak self] in self?.showPanel() }
+        // The disk has gone, so the panel has nothing left to say.
+        alertObserver = model.$alertedDisk.dropFirst().removeDuplicates().filter { $0 == nil }
+            .sink { [weak self] _ in self?.panel.orderOut(nil) }
     }
 
     private func hosting() -> NSViewController {
