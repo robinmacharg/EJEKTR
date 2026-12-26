@@ -69,7 +69,10 @@ with a helper program, then checks finding, closing and ejecting.
 - Processes belonging to root or other users can be missed until an eject is refused, and can't be closed from here.
 - EJEKTR doesn't dismiss the macOS dialog; press OK on it yourself.
 - Failures that macOS doesn't show a dialog for, such as `diskutil eject` in a terminal, don't open the panel.
-- "Save & Close" depends on the app honouring the standard save option. It has not yet been tried with a range of
-  document apps.
+- "Save & Close" depends on the app honouring the standard save option. The tests check this with a small document app
+  that sends itself the same event. Sending it from EJEKTR to another app, which needs the Automation permission, has
+  not been tested yet.
+- The macOS dialog can stay up after its disk has gone. While an old one is showing, a slow eject of another disk can
+  open the panel by mistake; it closes again when that eject finishes.
 - `UnmountAssistantAgent` is an internal part of macOS, so a future version could break dialog detection. The rest of
   the app doesn't depend on it.
