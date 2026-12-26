@@ -8,7 +8,7 @@ enum Prefs {
 
 @main
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let model = AppModel()
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
@@ -46,7 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func togglePopover() {
         guard let button = statusItem.button else { return }
         if popover.isShown { return popover.performClose(nil) }
-        panel.orderOut(nil)
+        model.alertedDisk = nil // also hides the panel
         model.refresh()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
@@ -62,10 +62,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.orderFrontRegardless() // without taking focus from whatever the person is doing
     }
 
+    func windowWillClose(_ notification: Notification) { model.alertedDisk = nil }
+
     private func makePanel() -> NSPanel {
         let panel = NSPanel(contentViewController: hosting())
         panel.styleMask = [.titled, .closable, .nonactivatingPanel, .utilityWindow]
         panel.title = "EJEKTR"
+        panel.delegate = self
         panel.level = .floating
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = false
