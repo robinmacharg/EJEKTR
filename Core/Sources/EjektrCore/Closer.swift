@@ -73,7 +73,7 @@ public struct Closer {
     }
 
     /// `quit saving yes`, as AppleScript would send it.
-    static func quitEvent(for pid: pid_t) -> NSAppleEventDescriptor {
+    public static func quitEvent(for pid: pid_t) -> NSAppleEventDescriptor {
         let event = NSAppleEventDescriptor(
             eventClass: AEEventClass(kCoreEventClass), eventID: AEEventID(kAEQuitApplication),
             targetDescriptor: NSAppleEventDescriptor(processIdentifier: pid),

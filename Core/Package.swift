@@ -9,7 +9,7 @@ let package = Package(
         .target(name: "CProc"),
         .target(name: "EjektrCore", dependencies: ["CProc"]),
         // Test helper: holds files open in various ways. Not part of the app.
-        .executableTarget(name: "EjektrFixture"),
+        .executableTarget(name: "EjektrFixture", dependencies: ["EjektrCore"]),
         .testTarget(name: "EjektrCoreTests", dependencies: ["EjektrCore"]),
         .testTarget(name: "EjektrIntegrationTests", dependencies: ["EjektrCore", "EjektrFixture"]),
     ]

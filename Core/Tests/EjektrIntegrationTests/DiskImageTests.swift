@@ -138,6 +138,20 @@ final class DiskImageTests: XCTestCase {
         XCTAssertEqual(result, .closed)
     }
 
+    func testQuitEventSavesAnEditedDocument() async throws {
+        let app = folder.appendingPathComponent("Doc.app/Contents")
+        let binary = app.appendingPathComponent("MacOS/Doc")
+        try FileManager.default.createDirectory(at: binary.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: Self.fixture, to: binary)
+        let plist: [String: Any] = ["CFBundleIdentifier": "com.local.EJEKTR.doc-fixture", "CFBundleExecutable": "Doc",
+                                    "CFBundlePackageType": "APPL", "CFBundleName": "Doc"]
+        try (plist as NSDictionary).write(to: app.appendingPathComponent("Info.plist"))
+        let pid = try hold("document", executable: binary)
+        for _ in 0..<80 where processes.last!.isRunning { try await Task.sleep(for: .milliseconds(100)) }
+        XCTAssertFalse(processes.last!.isRunning, "\(pid) didn't quit; probably asking whether to save")
+        XCTAssertEqual(try String(contentsOfFile: file, encoding: .utf8), "edited")
+    }
+
     func testBootVolumesAreNotListed() {
         XCTAssertFalse(VolumeLister.current().contains { ["/", "/Volumes/Recovery"].contains($0.url.path) })
     }
