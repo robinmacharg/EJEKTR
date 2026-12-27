@@ -1,79 +1,79 @@
+<img src="docs/images/icon.png" width="128" alt="EJEKTR icon: an eject symbol lifting off a disk drive">
+
 # EJEKTR
 
-A macOS menubar app for "The disk couldn't be ejected because…". It shows what is using a disk, offers to save and
+A macOS menu bar app for "The disk couldn't be ejected because…". It shows what is using a disk, offers to save and
 close it, and then ejects the disk.
 
-When macOS puts up its own "couldn't be ejected" dialog, EJEKTR notices and opens a panel for that disk.
+<img src="docs/images/panel.png" width="400" alt="EJEKTR's panel for a disk called Interviews, listing QuickTime Player with a Save & Close button and a tail command with a Stop button">
 
-## Build and run
+- **See what's in the way:** apps, commands running in a terminal, and system processes, with the files they have open.
+- **Close it safely:** apps are asked to save and quit. Nothing is force-quit unless you confirm it.
+- **Works with macOS's own dialog:** when macOS says it can't eject a disk, EJEKTR opens a panel for that disk.
 
-Needs macOS 14 or later, Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+## Install
 
-```sh
-xcodegen generate
-xcodebuild -project EJEKTR.xcodeproj -scheme EJEKTR -configuration Release -derivedDataPath build build
-cp -R build/Build/Products/Release/EJEKTR.app /Applications/
-open /Applications/EJEKTR.app
-```
+Needs macOS 14 or later, on Apple silicon or Intel.
 
-Builds are ad-hoc signed by default. macOS then treats each rebuild as a new app and asks for permissions again; see
-`Config/Signing.xcconfig` for using your own identity.
+1. Download `EJEKTR-x.y.z.zip` from the [latest release](https://github.com/robinmacharg/EJEKTR/releases/latest) and
+   unzip it.
+2. Move **EJEKTR** to your Applications folder and open it. macOS will block it, because the app isn't notarized by
+   Apple.
+3. Open **System Settings > Privacy & Security**, scroll down to the message about EJEKTR, and click **Open Anyway**.
 
-## Using it
+You only need to do step 3 once per version. If you would rather not, [build it yourself](docs/development.md).
 
-Click the eject icon in the menu bar to see each external disk and what is using it. If the icon isn't there, because
-the menu bar is full or a tool such as Bartender has hidden it, open EJEKTR again from Spotlight or Finder instead.
+An eject icon appears in the menu bar. If it doesn't, the menu bar may be full, or a tool such as Bartender may have
+hidden it. Open EJEKTR again from Spotlight or Finder to see its panel instead.
+
+## Use
+
+Click the menu bar icon to see each external disk, disk image and network volume, and what is using it.
 
 | Shown as | Button | What it does |
 | --- | --- | --- |
 | App | Save & Close | Asks the app to save its documents and quit. The app may still ask about documents that were never saved. |
-| Command | Stop | Ends that one command, not the terminal or editor it runs in. |
+| Command | Stop | Ends that one command, not the terminal or editor it runs in. Anything it hasn't written yet is lost. |
 | System item | none | Explains what it is. Finder, Spotlight and other users' processes are never closed. |
 
-**Save, Close & Eject** closes all the apps, then ejects if nothing is left. It does not stop commands; do that
-individually. **Force Quit** is offered only for something that didn't close when asked, and always confirms first.
+**Save, Close & Eject** closes all the apps, then ejects the disk if no apps are left. It doesn't stop commands, so stop
+those first.
+
+**Force Quit** appears only for something that didn't close when asked, and always asks you to confirm.
 
 A disk with several volumes is shown as one entry, because they all eject together.
 
-### Permissions
+### Settings
 
-- **Automation:** the first time EJEKTR closes each app, macOS asks whether it may control that app. If you decline,
-  EJEKTR uses a normal quit, and the app asks about unsaved work itself.
-- Nothing else. Finding what uses a disk and noticing the macOS dialog need no permission.
+In the gear menu:
 
-The gear menu has settings for opening at login and for opening when macOS can't eject a disk.
+- **Open when macOS can't eject a disk:** on by default.
+- **Open at Login:** off by default.
 
-## How it works
+### Permissions and privacy
 
-- **Finding what's in the way** (`BlockerScanner`): `proc_listpidspath` lists processes using a volume, leaving out
-  event-only watchers, which don't stop an eject. `lsof` adds file names. If an eject is refused, the process macOS
-  blames is added too.
-- **Making sense of it** (`BlockerResolver`): helper processes are folded into their app. A command run from a terminal
-  is reported as itself.
-- **Closing** (`Closer`): apps get a quit event with "save: yes". Commands get SIGTERM, except shells, which ignore
-  that and get SIGHUP. Process start times are checked so a reused PID is never signalled.
-- **Spotting the macOS dialog** (`EjectFailureWatcher`): DiskArbitration announces each unmount attempt. If the volume
-  is still mounted a moment later and `UnmountAssistantAgent`, which owns the dialog, has a window up, the eject failed.
+The first time EJEKTR closes each app, macOS asks whether it may control that app. If you decline, EJEKTR asks the app
+to quit normally, and the app itself asks about unsaved work.
 
-## Tests
+It needs no other permission. EJEKTR makes no network connections and collects nothing.
 
-```sh
-cd Core
-swift test --parallel
-```
+## Known limits
 
-`EjektrCoreTests` is pure logic. `EjektrIntegrationTests` creates small temporary disk images and holds files on them
-with a helper program, then checks finding, closing and ejecting.
-
-## Limits
-
-- Processes belonging to root or other users can be missed until an eject is refused, and can't be closed from here.
-- EJEKTR doesn't dismiss the macOS dialog; press OK on it yourself.
-- Failures that macOS doesn't show a dialog for, such as `diskutil eject` in a terminal, don't open the panel.
-- "Save & Close" depends on the app honouring the standard save option. The tests check this with a small document app
-  that sends itself the same event. Sending it from EJEKTR to another app, which needs the Automation permission, has
-  not been tested yet.
+- Processes belonging to the system or other users can be missed until an eject is refused, and can't be closed from
+  EJEKTR.
+- EJEKTR doesn't dismiss the macOS dialog. Click OK on it yourself.
+- Failures that macOS shows no dialog for, such as `diskutil eject` in a terminal, don't open the panel.
 - The macOS dialog can stay up after its disk has gone. While an old one is showing, a slow eject of another disk can
-  open the panel by mistake; it closes again when that eject finishes.
-- `UnmountAssistantAgent` is an internal part of macOS, so a future version could break dialog detection. The rest of
-  the app doesn't depend on it.
+  open the panel by mistake. It closes again when that eject finishes.
+- Save & Close depends on each app supporting the standard "quit and save" request. This has been tested with a small
+  document app, but not yet with a range of real ones. Please
+  [report](https://github.com/robinmacharg/EJEKTR/issues) any that misbehave.
+
+## More
+
+- [How it works](docs/how-it-works.md)
+- [Building, testing and releasing](docs/development.md)
+
+## License
+
+[MIT](LICENSE)
