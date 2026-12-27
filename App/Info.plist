@@ -8,6 +8,8 @@
 	<string>EJEKTR</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -29,6 +31,6 @@
 	<key>NSAppleEventsUsageDescription</key>
 	<string>EJEKTR asks apps that are using a disk to save their documents and quit, so the disk can be ejected.</string>
 	<key>NSHumanReadableCopyright</key>
-	<string></string>
+	<string>Copyright © 2026 Robin Macharg. MIT License.</string>
 </dict>
 </plist>
