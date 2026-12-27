@@ -2,7 +2,7 @@
 import AppKit
 import EjektrCore
 
-setvbuf(stdout, nil, _IONBF, 0)
+setvbuf(stdout, nil, _IOLBF, 0) // whole lines, so "ready" arrives in one piece
 let mode = CommandLine.arguments[1], path = CommandLine.arguments[2]
 
 /// A plain old document that has to be saved explicitly.
